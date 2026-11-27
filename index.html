@@ -18,7 +18,7 @@ p.s{color:var(--mu);margin:0 0 14px;max-width:70ch}
 .bar{height:10px;background:#1a1a1a;border-radius:5px;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .big{font-size:34px;font-weight:800}.big small{font-size:15px;color:var(--mu);font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ch{font-size:12px;border:1px solid var(--ln);border-radius:5px;padding:4px 7px;color:#666}.ch.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.sem{border-top:1px solid var(--ln);padding:14px 0}.sem h3{margin:0 0 8px;font-size:17px}.sem h3 span{color:var(--mu);font-weight:400;font-size:14px;margin-left:8px}
+.sem{border-top:1px solid var(--ln);padding:14px 0}.sem.verano{padding:8px 0 10px;border-top:1px dashed #333}.sem.verano h3{font-size:14px;margin-bottom:5px}.sem.verano .r{font-size:13px;padding:3px 0}.sem h3{margin:0 0 8px;font-size:17px}.sem h3 span{color:var(--mu);font-weight:400;font-size:14px;margin-left:8px}
 .r{display:grid;grid-template-columns:70px 1fr 42px 110px;gap:8px;padding:4px 0;font-size:14px;align-items:baseline}.r em{font-style:normal;color:var(--mu)}
 .t{font-size:12px}.t.EE{color:var(--ee)}.t.M{color:var(--mi)}.t.C{color:var(--mu)}
 .fin{border:1px solid var(--ok);border-radius:8px;padding:12px 14px;margin:14px 0}
@@ -251,7 +251,6 @@ try{
   localStorage.setItem('rutaEMperiodosVersion','verano1');
  }
 }catch(e){}
-cur=Math.max(0,Math.min(cur,periodos.length-1));
 const elV=()=>EL.filter(x=>x.en==mode),chosen=()=>{const v=elV();return elSel.map(c=>v.find(x=>x.c==c)).filter(Boolean).slice(0,2)};
 const act=()=>{const ch=chosen();return ee.filter(e=>(!e.en||e.en.includes(mode))&&!(e.c=='EE1103'&&ch.length>0)&&!(e.c=='EE1104'&&ch.length>1)).concat(ch)},tot=()=>act().reduce((a,e)=>a+e.k,0);
 const save=()=>{try{localStorage.setItem('rutaEM',JSON.stringify([...sel]));localStorage.setItem('rutaEMee',JSON.stringify([...selEE]));localStorage.setItem('rutaEMel',JSON.stringify(elSel));localStorage.setItem('rutaEMcur',cur);localStorage.setItem('rutaEMcap',cap0);localStorage.setItem('rutaEMcaps',JSON.stringify(caps));localStorage.setItem('rutaEMov',JSON.stringify(ov))}catch(e){}};
@@ -263,7 +262,8 @@ for(let anio=2027;anio<=2033;anio++){
  periodos.push({label:`II-${anio}`,apertura:(anio-2027)*2+1,verano:false});
  periodos.push({label:`Verano ${anio-1}-${anio}`,apertura:(anio-2027)*2+1,verano:true});
 }
-const lab=s=>periodos[s]?.label??'';
+cur=Math.max(0,Math.min(cur,periodos.length-1));
+const lab=s=>periodos[s]?.label??'',labEtapa=s=>periodos.find(p=>!p.verano&&p.apertura===s)?.label??'';
 const CAPS=[6,8,10,12,14,16,18,20,22,24],capOf=s=>{const v=caps[s]!==undefined?caps[s]:cap0;return v>0?v:Infinity};
 function plan(){const[dM,dE]=init(),out=[],A=act(),Sc={};
  A.forEach(e=>[...e.r,...e.q].forEach(r=>(Sc[r]=Sc[r]||[]).push(e.c)));
@@ -271,14 +271,14 @@ function plan(){const[dM,dE]=init(),out=[],A=act(),Sc={};
  for(let s=cur;s<periodos.length&&!A.every(e=>dE.has(e.c));s++){
   const etapa=periodos[s].apertura;
   let K=[];
-  A.forEach(e=>{if(!dE.has(e.c)&&e.f<=s&&e.r.every(x=>dE.has(x)||dM.has(x)))K.push({c:e.c,n:e.n+(e.el?' (electiva)':''),k:e.k,t:e.com?'C':'EE',q:e.q})});
+  A.forEach(e=>{if(!dE.has(e.c)&&e.f<=etapa&&e.r.every(x=>dE.has(x)||dM.has(x)))K.push({c:e.c,n:e.n+(e.el?' (electiva)':''),k:e.k,t:e.com?'C':'EE',q:e.q})});
   mi.forEach((m,c)=>{if(dM.has(c)||!Rq[c])return;const t=P[c]||BR[c];
-   if(!t||dE.has(t)||em.get(t).f<=s||s>(L[c]??9))return;
+   if(!t||dE.has(t)||em.get(t).f<=etapa||etapa>(L[c]??9))return;
    if((c=='MI3116'||c=='MI3119')&&dM.has('MI4136'))return;
    const[r,q]=Rq[c];if(r.every(x=>dM.has(x)))K.push({c,n:m.n,k:m.k,t:'M',q,tg:P[c],mi:1})});
   for(let ch=1;ch;){ch=0;const T=new Set(K.flatMap(x=>[x.c,x.tg].filter(Boolean)));
    K=K.filter(x=>{const ok=x.q.every(y=>dE.has(y)||dM.has(y)||T.has(y));if(!ok)ch=1;return ok})}
-  const cap=capOf(s),pr=x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==s?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
+  const cap=capOf(s),pr=x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==etapa?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
    clo=(x,S=new Set)=>{if(!S.has(x)){S.add(x);x.q.forEach(y=>{const z=find(y);if(z)clo(z,S)})}return S},o=ov[s]||{rm:[],add:[]};
   let pick=new Set(K);
   if(cap<Infinity){pick=new Set;let used=0;
@@ -288,7 +288,7 @@ function plan(){const[dM,dE]=init(),out=[],A=act(),Sc={};
   for(let ch=1;ch;){ch=0;[...pick].forEach(x=>{if(x.q.some(y=>{const z=find(y);return z&&!pick.has(z)})){pick.delete(x);ch=1}})}
   const opt=K.filter(x=>!pick.has(x)).map(x=>({...x,why:o.rm.includes(x.c)?'Lo quitó':cap<Infinity?'No cabe en el máximo':'Falta un correquisito'}));
   K=K.filter(x=>pick.has(x));
-  if(!K.length&&!opt.length)continue;out.push({s,K,opt,cap});
+  if(!K.length&&!opt.length&&!periodos[s].verano)continue;out.push({s,K,opt,cap});
   K.forEach(x=>{if(x.mi)dM.add(x.c);else{dE.add(x.c);if(x.t=='C')dM.add(x.c)}});recog(dE,dM)}
  return{out,left:A.filter(e=>!dE.has(e.c))}}
 const nm=c=>NM[c]||c;
@@ -296,7 +296,7 @@ function drawEl(){const box=$('#el');if(mode=='B'){box.innerHTML='';return}
  const v=elV(),ch=chosen(),A=new Set(act().map(e=>e.c));
  const card=x=>{const miss=[...x.r,...x.q].filter(c=>!A.has(c)),on=ch.some(y=>y.c==x.c);
   const txt=[x.r.length?'Requisito: '+x.r.map(nm).join(', '):'',x.q.length?'Correquisito: '+x.q.map(nm).join(', '):''].filter(Boolean).join(' · ')||'Sin requisitos';
-  return `<button class="c el${on?' pick':''}" data-el="${x.c}" aria-pressed="${on}">${x.n}<b>${x.c} · ${x.k} cr · desde ${lab(x.f)}</b><span class="rq">${txt}</span>${miss.length?`<span class="wn">${on?'Falta en su plan':'Necesita llevar también'}: ${miss.map(nm).join(', ')}</span>`:''}</button>`};
+  return `<button class="c el${on?' pick':''}" data-el="${x.c}" aria-pressed="${on}">${x.n}<b>${x.c} · ${x.k} cr · desde ${labEtapa(x.f)}</b><span class="rq">${txt}</span>${miss.length?`<span class="wn">${on?'Falta en su plan':'Necesita llevar también'}: ${miss.map(nm).join(', ')}</span>`:''}</button>`};
  box.innerHTML=`<div class="eh"><b>Electivas: escoja 2 de 9</b><span class="${ch.length==2?'full':''}">${ch.length}/2 escogidas</span></div><p class="s">Cada electiva tiene sus propios requisitos. Las que escoja reemplazan los espacios de electiva en la malla y en la ruta.</p><div class="gh">Propias del énfasis</div><div class="elg">${v.filter(x=>x.own).map(card).join('')}</div><div class="gh">De los otros énfasis</div><div class="elg">${v.filter(x=>!x.own).map(card).join('')}</div>`}
 function draw(){
  $('#cur').value=cur;$('#cap0').value=cap0;
@@ -312,7 +312,7 @@ function draw(){
  if(!out.length&&!left.length)h='<div class="fin">No le falta ningún curso del tronco común.</div>';
  else{const lo=out.filter(o=>o.K.length),l=lo.length?lo[lo.length-1].s:0;
   h=left.length?`<div class="fin">Con estos supuestos no se completa antes del II-2033. Sin ubicar: ${left.map(e=>e.c).join(', ')}.${left.some(e=>e.el)?' Revise los requisitos de las electivas que escogió (más abajo en la sección 2).':''}</div>`:`<div class="fin">Termina ${mode=='B'?'el bachillerato':'la licenciatura'} en el <b>${lab(l)}</b>. Le faltan ${T-cr} créditos de EE.</div>`;
-  h+=out.map(({s,K,opt,cap})=>`<div class="sem"><h3>${lab(s)}${s==cur?'<span class="now">a matricular ahora</span>':''}<span${cap<Infinity&&K.reduce((a,x)=>a+x.k,0)>cap?' class="warn"':''}>${K.reduce((a,x)=>a+x.k,0)} créditos${cap<Infinity?` (máx. ${cap})`:''}</span><select data-cap="${s}" aria-label="Máximo de créditos en ${lab(s)}"><option value="g">Máximo general</option><option value="0"${caps[s]===0?' selected':''}>Sin límite</option>${CAPS.map(v=>`<option value="${v}"${caps[s]===v?' selected':''}>Máx. ${v} créditos</option>`).join('')}</select></h3>${K.map(x=>`<div class="r"><em>${x.c}</em><span>${x.n}${x.tg?` <em>→ ${x.tg}</em>`:''}</span><em>${x.k} cr</em><span class="t ${x.t}">${tg[x.t]}</span><button class="x" data-rm="${s}|${x.c}" aria-label="Quitar ${x.c} de ${lab(s)}" title="Quitar de este semestre">×</button></div>`).join('')}${opt.length?`<div class="op"><div class="gh">Opcionales: puede matricularlos este semestre, pero no están en su plan</div>${opt.map(x=>`<div class="r o"><em>${x.c}</em><span>${x.n}</span><em>${x.k} cr</em><span class="t C">${x.why}</span><button class="x" data-ad="${s}|${x.c}" aria-label="Agregar ${x.c} a ${lab(s)}" title="Agregar a este semestre">+</button></div>`).join('')}</div>`:''}</div>`).join('')}
+  h+=out.map(({s,K,opt,cap})=>`<div class="sem${periodos[s].verano?' verano':''}"><h3>${lab(s)}${s==cur?'<span class="now">a matricular ahora</span>':''}<span${cap<Infinity&&K.reduce((a,x)=>a+x.k,0)>cap?' class="warn"':''}>${K.reduce((a,x)=>a+x.k,0)} créditos${cap<Infinity?` (máx. ${cap})`:''}</span><select data-cap="${s}" aria-label="Máximo de créditos en ${lab(s)}"><option value="g">Máximo general</option><option value="0"${caps[s]===0?' selected':''}>Sin límite</option>${CAPS.map(v=>`<option value="${v}"${caps[s]===v?' selected':''}>Máx. ${v} créditos</option>`).join('')}</select></h3>${K.map(x=>`<div class="r"><em>${x.c}</em><span>${x.n}${x.tg?` <em>→ ${x.tg}</em>`:''}</span><em>${x.k} cr</em><span class="t ${x.t}">${tg[x.t]}</span><button class="x" data-rm="${s}|${x.c}" aria-label="Quitar ${x.c} de ${lab(s)}" title="Quitar de este semestre">×</button></div>`).join('')}${opt.length?`<div class="op"><div class="gh">Opcionales: puede matricularlos este semestre, pero no están en su plan</div>${opt.map(x=>`<div class="r o"><em>${x.c}</em><span>${x.n}</span><em>${x.k} cr</em><span class="t C">${x.why}</span><button class="x" data-ad="${s}|${x.c}" aria-label="Agregar ${x.c} a ${lab(s)}" title="Agregar a este semestre">+</button></div>`).join('')}</div>`:''}</div>`).join('')}
  $('#ru').innerHTML=h}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),b=e.target.closest('[data-b]'),m=e.target.closest('#opt [data-m]'),x=e.target.closest('[data-e]'),l=e.target.closest('[data-el]'),rm=e.target.closest('[data-rm]'),ad=e.target.closest('[data-ad]');
  if(c){const k=c.dataset.c;sel.has(k)?sel.delete(k):sel.add(k)}
@@ -323,13 +323,13 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),b=e.t
  else if(m){mode=m.dataset.m;try{localStorage.setItem('rutaEMmode',mode)}catch(x){}}
  else return;save();draw()});
 $('#clr').onclick=()=>{sel.clear();selEE.clear();elSel=[];cur=0;cap0=0;caps={};ov={};save();draw()};
-$('#cur').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${lab(i)}</option>`).join('');
+$('#cur').innerHTML=periodos.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('');
 $('#cap0').innerHTML='<option value="0">Sin límite</option>'+CAPS.map(v=>`<option value="${v}">${v} créditos</option>`).join('');
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='cur')cur=+t.value;else if(t.id=='cap0')cap0=+t.value;
  else if(t.dataset&&t.dataset.cap!==undefined){if(t.value=='g')delete caps[t.dataset.cap];else caps[t.dataset.cap]=+t.value}
  else return;save();draw()});
-$('#adv').onclick=()=>{const o=plan().out[0];if(!o)return;o.K.forEach(x=>{if(x.mi||x.t=='C')sel.add(x.c);else selEE.add(x.c)});cur=Math.min(11,o.s+1);save();draw()};
+$('#adv').onclick=()=>{const o=plan().out[0];if(!o)return;o.K.forEach(x=>{if(x.mi||x.t=='C')sel.add(x.c);else selEE.add(x.c)});cur=Math.min(periodos.length-1,o.s+1);save();draw()};
 function report(){
  const[,d0]=init(),AC=act(),T=tot(),n=mode=='B'?9:11,{out,left}=plan(),
   sum=l=>l.reduce((a,x)=>a+x.k,0),pc=(a,b)=>b?Math.round(a/b*1000)/10:0,
@@ -344,7 +344,7 @@ function report(){
   bar=p=>`<span class="pb"><i style="width:${p}%"></i></span>`,
   row=(a,b,c)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}%</td><td>${bar(c)}</td></tr>`;
  let sr='';for(let s=0;s<n;s++){const L=AC.filter(e=>e.s==s),a=L.filter(e=>d0.has(e.c));sr+=`<tr><td>Semestre ${SL[s]}</td><td class="n">${a.length} de ${L.length}</td><td class="n">${sum(a)} de ${sum(L)}</td><td class="n">${pc(sum(a),sum(L))}%</td></tr>`}
- const rt=out.filter(o=>o.K.length||PERIODS[o.s].tipo==='verano').map(({s,K,opt,cap})=>`<div class="rs"><h3>${lab(s)} (${sum(K)} créditos${cap<Infinity?`, máximo ${cap}`:''})</h3><table><tr><th>Código</th><th>Curso</th><th class="n">Cr.</th><th>Se matricula en</th></tr>${K.map(x=>`<tr><td>${x.c}</td><td>${x.n}${x.tg?` (se reconoce como ${x.tg})`:''}</td><td class="n">${x.k}</td><td>${tg[x.t]}</td></tr>`).join('')}</table>${opt.length?`<p class="nota">Opcionales este semestre: ${opt.map(x=>x.c).join(', ')}.</p>`:''}</div>`).join('');
+ const rt=out.filter(o=>o.K.length||periodos[o.s].verano).map(({s,K,opt,cap})=>`<div class="rs"><h3>${lab(s)} (${sum(K)} créditos${cap<Infinity?`, máximo ${cap}`:''})</h3><table><tr><th>Código</th><th>Curso</th><th class="n">Cr.</th><th>Se matricula en</th></tr>${K.map(x=>`<tr><td>${x.c}</td><td>${x.n}${x.tg?` (se reconoce como ${x.tg})`:''}</td><td class="n">${x.k}</td><td>${tg[x.t]}</td></tr>`).join('')}</table>${opt.length?`<p class="nota">Opcionales este semestre: ${opt.map(x=>x.c).join(', ')}.</p>`:''}</div>`).join('');
  $('#rep').innerHTML=`<h1>Ruta de transición de Ingeniería en Mantenimiento Industrial a Ingeniería Electromecánica</h1>
 <p class="sub">Informe de avance y ruta de matrícula</p>
 <p class="fch">${new Date().toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})} · Herramienta no oficial: confirme con la Escuela y con Registro antes de matricular</p>
