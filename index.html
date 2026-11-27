@@ -243,12 +243,15 @@ let mode='B';try{mode=localStorage.getItem('rutaEMmode')||'B'}catch(e){}if(!'BIA
 let sel=new Set,selEE=new Set,elSel=[],cur=0,cap0=0,caps={},ov={};
 try{sel=new Set(JSON.parse(localStorage.getItem('rutaEM')||'[]'));selEE=new Set(JSON.parse(localStorage.getItem('rutaEMee')||'[]'));elSel=JSON.parse(localStorage.getItem('rutaEMel')||'[]');cur=+localStorage.getItem('rutaEMcur')||0;cap0=+localStorage.getItem('rutaEMcap')||0;caps=JSON.parse(localStorage.getItem('rutaEMcaps')||'{}');ov=JSON.parse(localStorage.getItem('rutaEMov')||'{}')}catch(e){}
 try{
- if(localStorage.getItem('rutaEMperiodosVersion')!=='verano1'){
-  const nuevoIndice=s=>+s+Math.floor(+s/2);
+ const versionAnterior=localStorage.getItem('rutaEMperiodosVersion');
+ if(versionAnterior!=='verano2'){
+  const nuevoIndice=s=>versionAnterior==='verano1'
+   ? (+s%3===2?+s-2:+s+1)
+   : +s+1+Math.floor(+s/2);
   cur=nuevoIndice(cur);
   caps=Object.fromEntries(Object.entries(caps).map(([s,v])=>[nuevoIndice(s),v]));
   ov=Object.fromEntries(Object.entries(ov).map(([s,v])=>[nuevoIndice(s),v]));
-  localStorage.setItem('rutaEMperiodosVersion','verano1');
+  localStorage.setItem('rutaEMperiodosVersion','verano2');
  }
 }catch(e){}
 const elV=()=>EL.filter(x=>x.en==mode),chosen=()=>{const v=elV();return elSel.map(c=>v.find(x=>x.c==c)).filter(Boolean).slice(0,2)};
@@ -256,11 +259,11 @@ const act=()=>{const ch=chosen();return ee.filter(e=>(!e.en||e.en.includes(mode)
 const save=()=>{try{localStorage.setItem('rutaEM',JSON.stringify([...sel]));localStorage.setItem('rutaEMee',JSON.stringify([...selEE]));localStorage.setItem('rutaEMel',JSON.stringify(elSel));localStorage.setItem('rutaEMcur',cur);localStorage.setItem('rutaEMcap',cap0);localStorage.setItem('rutaEMcaps',JSON.stringify(caps));localStorage.setItem('rutaEMov',JSON.stringify(ov))}catch(e){}};
 function recog(dE,dM){let ch=1;while(ch){ch=0;act().forEach(e=>{if(!dE.has(e.c)&&e.rec.some(s=>s.m.every(x=>dM.has(x)))){dE.add(e.c);ch=1}})}}
 function init(){const dM=new Set(sel),dE=new Set,A=act();A.forEach(e=>{if(e.com&&sel.has(e.c))dE.add(e.c)});recog(dE,dM);const rec=new Set(dE);A.forEach(e=>{if(!e.com&&selEE.has(e.c))dE.add(e.c)});return[dM,dE,rec]}
-const periodos=[];
+const periodos=[{label:'Verano 2026-2027',apertura:0,verano:true}];
 for(let anio=2027;anio<=2033;anio++){
  periodos.push({label:`I-${anio}`,apertura:(anio-2027)*2,verano:false});
  periodos.push({label:`II-${anio}`,apertura:(anio-2027)*2+1,verano:false});
- periodos.push({label:`Verano ${anio-1}-${anio}`,apertura:(anio-2027)*2+1,verano:true});
+ periodos.push({label:`Verano ${anio}-${anio+1}`,apertura:(anio-2027)*2+1,verano:true});
 }
 cur=Math.max(0,Math.min(cur,periodos.length-1));
 const lab=s=>periodos[s]?.label??'',labEtapa=s=>periodos.find(p=>!p.verano&&p.apertura===s)?.label??'';
