@@ -79,13 +79,19 @@ body>*:not(#rep){display:none!important}
 #rep .pb i{display:block;height:100%;background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #rep ul{margin:3pt 0 6pt;padding-left:16pt}
 }
-
+.bch{font-size:12px!important;padding:1px 8px;border:1px solid var(--ln);border-radius:10px}.bch.fin{color:var(--ok)!important;border-color:var(--ok);font-weight:600!important}
+.sfb{font-family:inherit;font-size:12px;color:var(--mu);background:#000;border:1px solid var(--ln);border-radius:10px;padding:2px 10px;cursor:pointer}.sfb:hover{border-color:#555}.sfb.on,.sfb.has{color:var(--ee);border-color:var(--ee)}
+.sfp{margin:0 0 10px}.sfc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ee);color:var(--ee);border-radius:6px;padding:3px 4px 3px 8px;font-size:13px}.chip button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;font-family:inherit}.chip button:hover{color:#ff9a9a}
+.sfplus{font-family:inherit;font-size:16px;line-height:1;width:28px;height:28px;border:1px solid var(--ln);background:#000;color:var(--tx);border-radius:6px;cursor:pointer}.sfplus:hover{border-color:var(--ee);color:var(--ee)}
+.sfl{margin-top:8px;border:1px dashed var(--ln);border-radius:8px;padding:6px 10px}.sfl .gh{margin:4px 0 6px}
+.sfl button{display:grid;grid-template-columns:70px 1fr auto;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #151515;color:var(--tx);font-family:inherit;font-size:14px;padding:9px 2px;cursor:pointer;align-items:baseline}.sfl button em{font-style:normal;color:var(--mu)}.sfl button:hover span{color:var(--ee)}
 </style></head><body>
 <h1>Ruta de transición de Ingeniería en Mantenimiento Industrial a Ingeniería Electromecánica</h1>
-<p class="s">Para quien se traslada de Mantenimiento Industrial a Electromecánica a partir del I-2027. <b>No es una herramienta oficial.</b> Se basa en la guía de transición de la CLIE (14 de mayo de 2026), en las mallas publicadas y en supuestos propios (al final). Confirme siempre con la Escuela y con Registro antes de matricular.</p>
-<ol class="nt how"><li>Elija qué quiere cursar: solo el bachillerato (135 créditos) o la licenciatura (180) con un énfasis. Con licenciatura, escoja también sus 2 electivas en la sección 2.</li>
+<p class="s">Para quien se traslada de Mantenimiento Industrial a Electromecánica a partir del Verano 2026-2027. <b>No es una herramienta oficial.</b> Se basa en la guía de transición de la CLIE (14 de mayo de 2026), en las mallas publicadas y en supuestos propios. Confirme siempre con la Escuela y con Registro antes de matricular.</p>
+<ol class="nt how"><li>Elija qué quiere cursar: solo el bachillerato (135 créditos) o la licenciatura (180) con un énfasis. Con licenciatura, escoja también al menos 2 electivas en la sección 2.</li>
 <li>En la sección 1 indique el semestre que va a matricular y marque en la malla de Mantenimiento todo lo que aprobó antes.</li>
-<li>Si ya aprobó cursos de Electromecánica, márquelos en la sección 2.</li>
+<li>Si ya aprobó cursos de Electromecánica (por inclusión, suficiencia, equivalencias de electivas, etc), márquelos en la sección 2.</li>
 <li>En la sección 3 verá qué puede llevar en cada semestre. Fije un máximo de créditos general o por semestre, quite un curso con la × o agregue uno desde Opcionales.</li>
 <li>Al terminar el semestre, marque lo aprobado (o use el botón de avanzar) y la ruta se recalcula. Sus marcas se guardan en este navegador.</li></ol>
 <div class="seg" id="opt" role="group" aria-label="Qué quiere cursar"><button data-m="B">Solo bachillerato · 135 cr</button><button data-m="I">Licenciatura · Instalaciones electromecánicas</button><button data-m="A">Licenciatura · Aeronáutica</button><button data-m="C">Licenciatura · Sistemas ciberfísicos</button></div>
@@ -122,7 +128,7 @@ EE0108|Intro. ing. electromecánica|1|0|||MI4300
 CA0205|Arquitectura de computadores|2|0|EE0108||CA2125
 CI3202|Inglés para mecatrónica|1|0|||CI1230+CI1231
 EE0207|Estática|3|1|EE0107||*MI2106
-EE0303|Análisis de circuitos I|3|2|||FI1102, FI1202||*MI2205
+EE0303|Análisis de circuitos I|3|2|FI1102,FI1202||*MI2205
 EE0304|Lab. circuitos I|1|2||EE0303|*MI2202
 EE0305|Transductores|2|0|CA0205|EE0304|
 EE0307|Dinámica|3|2|EE0207,MA2105||*MI3117
@@ -242,17 +248,18 @@ const NM={};ee.forEach(e=>NM[e.c]=e.n);EL.forEach(e=>NM[e.c]=e.n);
 R.split(';').forEach(x=>{const[c,b]=x.split(':'),[r,q]=b.split('/');Rq[c]=[sp(r),sp(q)]});
 LS.split(',').forEach(x=>{const[c,v]=x.split(':');L[c]=+v});
 let mode='B';try{mode=localStorage.getItem('rutaEMmode')||'B'}catch(e){}if(!'BIAC'.includes(mode)||mode.length!=1)mode='B';
-let sel=new Set,selEE=new Set,elSel=[],cur=0,cap0=0,caps={},ov={}, sf={}, sfOpen{};
+let sel=new Set,selEE=new Set,elSel=[],cur=0,cap0=0,caps={},ov={},sf={},sfOpen={};
 try{sel=new Set(JSON.parse(localStorage.getItem('rutaEM')||'[]'));selEE=new Set(JSON.parse(localStorage.getItem('rutaEMee')||'[]'));elSel=JSON.parse(localStorage.getItem('rutaEMel')||'[]');cur=+localStorage.getItem('rutaEMcur')||0;cap0=+localStorage.getItem('rutaEMcap')||0;caps=JSON.parse(localStorage.getItem('rutaEMcaps')||'{}');ov=JSON.parse(localStorage.getItem('rutaEMov')||'{}');sf=JSON.parse(localStorage.getItem('rutaEMsf')||'{}')}catch(e){}
+try{
  const versionAnterior=localStorage.getItem('rutaEMperiodosVersion');
-  if(versionAnterior!=='verano2'&&versionAnterior!=='verano3'&&(versionAnterior!==null||localStorage.getItem('rutaEM')!==null||localStorage.getItem('rutaEMcur')!==null)){
+ if(versionAnterior!=='verano2'&&versionAnterior!=='verano3'&&(versionAnterior!==null||localStorage.getItem('rutaEM')!==null||localStorage.getItem('rutaEMcur')!==null)){
   const nuevoIndice=s=>versionAnterior==='verano1'
    ? (+s%3===2?+s-2:+s+1)
    : +s+1+Math.floor(+s/2);
   cur=nuevoIndice(cur);
   caps=Object.fromEntries(Object.entries(caps).map(([s,v])=>[nuevoIndice(s),v]));
   ov=Object.fromEntries(Object.entries(ov).map(([s,v])=>[nuevoIndice(s),v]));
-  localStorage.setItem('rutaEMov',JSON.stringify(ov));localStorage.setItem('rutaEMsf',JSON.stringify(sf))}catch(e){}};
+  localStorage.setItem('rutaEMperiodosVersion','verano2');
  }
  if(versionAnterior!=='verano3'){
   if(versionAnterior==='verano2'&&cur===1){cur=0;localStorage.setItem('rutaEMcur',cur)}
@@ -261,7 +268,7 @@ try{sel=new Set(JSON.parse(localStorage.getItem('rutaEM')||'[]'));selEE=new Set(
 }catch(e){}
 const elV=()=>EL.filter(x=>x.en==mode),chosen=()=>{const v=elV();return elSel.map(c=>v.find(x=>x.c==c)).filter(Boolean).slice(0,2)};
 const act=()=>{const ch=chosen();return ee.filter(e=>(!e.en||e.en.includes(mode))&&!(e.c=='EE1103'&&ch.length>0)&&!(e.c=='EE1104'&&ch.length>1)).concat(ch)},tot=()=>act().reduce((a,e)=>a+e.k,0);
-const save=()=>{try{localStorage.setItem('rutaEM',JSON.stringify([...sel]));localStorage.setItem('rutaEMee',JSON.stringify([...selEE]));localStorage.setItem('rutaEMel',JSON.stringify(elSel));localStorage.setItem('rutaEMcur',cur);localStorage.setItem('rutaEMcap',cap0);localStorage.setItem('rutaEMcaps',JSON.stringify(caps));localStorage.setItem('rutaEMov',JSON.stringify(ov))}catch(e){}};
+const save=()=>{try{localStorage.setItem('rutaEM',JSON.stringify([...sel]));localStorage.setItem('rutaEMee',JSON.stringify([...selEE]));localStorage.setItem('rutaEMel',JSON.stringify(elSel));localStorage.setItem('rutaEMcur',cur);localStorage.setItem('rutaEMcap',cap0);localStorage.setItem('rutaEMcaps',JSON.stringify(caps));localStorage.setItem('rutaEMov',JSON.stringify(ov));localStorage.setItem('rutaEMsf',JSON.stringify(sf))}catch(e){}};
 function recog(dE,dM){let ch=1;while(ch){ch=0;act().forEach(e=>{if(!dE.has(e.c)&&e.rec.some(s=>s.m.every(x=>dM.has(x)))){dE.add(e.c);ch=1}})}}
 function init(){const dM=new Set(sel),dE=new Set,A=act();A.forEach(e=>{if(e.com&&sel.has(e.c))dE.add(e.c)});recog(dE,dM);const rec=new Set(dE);A.forEach(e=>{if(!e.com&&selEE.has(e.c))dE.add(e.c)});return[dM,dE,rec]}
 const periodos=[{label:'Verano 2026-2027',apertura:0,verano:true}];
@@ -327,24 +334,27 @@ function draw(){
  if(!out.length&&!left.length)h='<div class="fin">No le falta ningún curso del tronco común.</div>';
  else{const lo=out.filter(o=>o.K.length),l=lo.length?lo[lo.length-1].s:0;
   h=left.length?`<div class="fin">Con estos supuestos no se completa antes del II-2033. Sin ubicar: ${left.map(e=>e.c).join(', ')}.${left.some(e=>e.el)?' Revise los requisitos de las electivas que escogió (más abajo en la sección 2).':''}</div>`:`<div class="fin">Termina ${mode=='B'?'el bachillerato':'la licenciatura'} en el <b>${lab(l)}</b>. Le faltan ${T-cr} créditos de EE.</div>`;
-  h+=out.map(({s,K,opt,cap, bch, sf, sfc})=>`<div class="sem${periodos[s].verano?' verano':''}"><h3>${lab(s)}${bchTag(bach)}${s==cur?'<span class="now">a matricular ahora</span>':''}${sfBtn(s,sf)}<span${cap<Infinity&&K.reduce((a,x)=>a+x.k,0)>cap?' class="warn"':''}>${K.reduce((a,x)=>a+x.k,0)} créditos${cap<Infinity?` (máx. ${cap})`:''}</span><select data-cap="${s}" aria-label="Máximo de créditos en ${lab(s)}"><option value="g">Máximo general</option><option value="0"${caps[s]===0?' selected':''}>Sin límite</option>${CAPS.map(v=>`<option value="${v}"${caps[s]===v?' selected':''}>Máx. ${v} créditos</option>`).join('')}</select></h3>${K.map(x=>`<div class="r"><em>${x.c}</em><span>${x.n}${x.tg?` <em>→ ${x.tg}</em>`:''}</span><em>${x.k} cr</em><span class="t ${x.t}">${tg[x.t]}</span><button class="x" data-rm="${s}|${x.c}" aria-label="Quitar ${x.c} de ${lab(s)}" title="Quitar de este semestre">×</button></div>`).join('')}${opt.length?`<div class="op"><div class="gh">Opcionales: puede matricularlos este semestre, pero no están en su plan</div>${opt.map(x=>`<div class="r o"><em>${x.c}</em><span>${x.n}</span><em>${x.k} cr</em><span class="t C">${x.why}</span><button class="x" data-ad="${s}|${x.c}" aria-label="Agregar ${x.c} a ${lab(s)}" title="Agregar a este semestre">+</button></div>`).join('')}</div>`:''}</div>`).join('')}
+  h+=out.map(({s,K,opt,cap,bch,sf,sfc})=>`<div class="sem${periodos[s].verano?' verano':''}"><h3>${lab(s)}${bchTag(bch)}${s==cur?'<span class="now">a matricular ahora</span>':''}${sfBtn(s,sf)}<span${cap<Infinity&&K.reduce((a,x)=>a+x.k,0)>cap?' class="warn"':''}>${K.reduce((a,x)=>a+x.k,0)} créditos${cap<Infinity?` (máx. ${cap})`:''}</span><select data-cap="${s}" aria-label="Máximo de créditos en ${lab(s)}"><option value="g">Máximo general</option><option value="0"${caps[s]===0?' selected':''}>Sin límite</option>${CAPS.map(v=>`<option value="${v}"${caps[s]===v?' selected':''}>Máx. ${v} créditos</option>`).join('')}</select></h3>${sfPanel(s,sf,sfc)}${K.map(x=>`<div class="r"><em>${x.c}</em><span>${x.n}${x.tg?` <em>→ ${x.tg}</em>`:''}</span><em>${x.k} cr</em><span class="t ${x.t}">${tg[x.t]}</span><button class="x" data-rm="${s}|${x.c}" aria-label="Quitar ${x.c} de ${lab(s)}" title="Quitar de este semestre">×</button></div>`).join('')}${opt.length?`<div class="op"><div class="gh">Opcionales: puede matricularlos este semestre, pero no están en su plan</div>${opt.map(x=>`<div class="r o"><em>${x.c}</em><span>${x.n}</span><em>${x.k} cr</em><span class="t C">${x.why}</span><button class="x" data-ad="${s}|${x.c}" aria-label="Agregar ${x.c} a ${lab(s)}" title="Agregar a este semestre">+</button></div>`).join('')}</div>`:''}</div>`).join('')}
  $('#ru').innerHTML=h}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),b=e.target.closest('[data-b]'),m=e.target.closest('#opt [data-m]'),x=e.target.closest('[data-e]'),l=e.target.closest('[data-el]'),rm=e.target.closest('[data-rm]'),ad=e.target.closest('[data-ad]');
- if(c){const k=c.dataset.c;sel.has(k)?sel.delete(k):sel.add(k)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),b=e.target.closest('[data-b]'),m=e.target.closest('#opt [data-m]'),x=e.target.closest('[data-e]'),l=e.target.closest('[data-el]'),rm=e.target.closest('[data-rm]'),ad=e.target.closest('[data-ad]'),sb=e.target.closest('[data-sf]'),sa=e.target.closest('[data-sfad]'),sr=e.target.closest('[data-sfrm]');
+ if(sb){const k=sb.dataset.sf;sfOpen[k]=!sfOpen[k]}
+ else if(sa){const[k,cc]=sa.dataset.sfad.split('|');sf[k]=sf[k]||[];if(!sf[k].includes(cc))sf[k].push(cc);delete sfOpen[k]}
+ else if(sr){const[k,cc]=sr.dataset.sfrm.split('|');sf[k]=(sf[k]||[]).filter(y=>y!=cc)}
+ else if(c){const k=c.dataset.c;sel.has(k)?sel.delete(k):sel.add(k)}
  else if(b){const cs=blocks[b.dataset.b].map(o=>o.c),all=cs.every(x=>sel.has(x));cs.forEach(x=>all?sel.delete(x):sel.add(x))}
  else if(x){const k=x.dataset.e,S=x.dataset.t=='c'?sel:selEE;S.has(k)?S.delete(k):S.add(k)}
  else if(l){const k=l.dataset.el,i=elSel.indexOf(k);if(i>=0)elSel.splice(i,1);else{elSel=elSel.filter(y=>elV().some(z=>z.c==y));elSel.push(k);if(elSel.length>2)elSel.shift()}}
  else if(rm||ad){const[a,k]=(rm||ad).dataset[rm?'rm':'ad'].split('|'),w=ov[a]=ov[a]||{rm:[],add:[]};if(rm){w.add=w.add.filter(y=>y!=k);if(!w.rm.includes(k))w.rm.push(k)}else{w.rm=w.rm.filter(y=>y!=k);if(!w.add.includes(k))w.add.push(k)}}
  else if(m){mode=m.dataset.m;try{localStorage.setItem('rutaEMmode',mode)}catch(x){}}
  else return;save();draw()});
-$('#clr').onclick=()=>{sel.clear();selEE.clear();elSel=[];cur=0;cap0=0;caps={};ov={};save();draw()};
+$('#clr').onclick=()=>{sel.clear();selEE.clear();elSel=[];cur=0;cap0=0;caps={};ov={};sf={};sfOpen={};save();draw()};
 $('#cur').innerHTML=periodos.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('');
 $('#cap0').innerHTML='<option value="0">Sin límite</option>'+CAPS.map(v=>`<option value="${v}">${v} créditos</option>`).join('');
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='cur')cur=+t.value;else if(t.id=='cap0')cap0=+t.value;
  else if(t.dataset&&t.dataset.cap!==undefined){if(t.value=='g')delete caps[t.dataset.cap];else caps[t.dataset.cap]=+t.value}
  else return;save();draw()});
-$('#adv').onclick=()=>{const o=plan().out[0];if(!o)return;o.K.forEach(x=>{if(x.mi||x.t=='C')sel.add(x.c);else selEE.add(x.c)});cur=Math.min(periodos.length-1,o.s+1);save();draw()};
+$('#adv').onclick=()=>{const o=plan().out[0];if(!o)return;[...o.K,...o.sf].forEach(x=>{if(x.mi||x.t=='C')sel.add(x.c);else selEE.add(x.c)});cur=Math.min(periodos.length-1,o.s+1);save();draw()};
 function report(){
  const[,d0]=init(),AC=act(),T=tot(),n=mode=='B'?9:11,{out,left}=plan(),
   sum=l=>l.reduce((a,x)=>a+x.k,0),pc=(a,b)=>b?Math.round(a/b*1000)/10:0,
@@ -359,7 +369,7 @@ function report(){
   bar=p=>`<span class="pb"><i style="width:${p}%"></i></span>`,
   row=(a,b,c)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}%</td><td>${bar(c)}</td></tr>`;
  let sr='';for(let s=0;s<n;s++){const L=AC.filter(e=>e.s==s),a=L.filter(e=>d0.has(e.c));sr+=`<tr><td>Semestre ${SL[s]}</td><td class="n">${a.length} de ${L.length}</td><td class="n">${sum(a)} de ${sum(L)}</td><td class="n">${pc(sum(a),sum(L))}%</td></tr>`}
- const rt=out.filter(o=>o.K.length||periodos[o.s].verano).map(({s,K,opt,cap})=>`<div class="rs"><h3>${lab(s)} (${sum(K)} créditos${cap<Infinity?`, máximo ${cap}`:''})</h3><table><tr><th>Código</th><th>Curso</th><th class="n">Cr.</th><th>Se matricula en</th></tr>${K.map(x=>`<tr><td>${x.c}</td><td>${x.n}${x.tg?` (se reconoce como ${x.tg})`:''}</td><td class="n">${x.k}</td><td>${tg[x.t]}</td></tr>`).join('')}</table>${opt.length?`<p class="nota">Opcionales este semestre: ${opt.map(x=>x.c).join(', ')}.</p>`:''}</div>`).join('');
+ const rt=out.filter(o=o.K.length||o.sf.length||periodos[o.s].verano).map(({s,K,opt,cap,bch,sf})=>`<div class="rs"><h3>${lab(s)}${B||bch!='fin'?'':' · '+bchTxt.fin} (${sum(K)} créditos${cap<Infinity?`, máximo ${cap}`:''})</h3><table><tr><th>Código</th><th>Curso</th><th class="n">Cr.</th><th>Se matricula en</th></tr>${K.map(x=>`<tr><td>${x.c}</td><td>${x.n}${x.tg?` (se reconoce como ${x.tg})`:''}</td><td class="n">${x.k}</td><td>${tg[x.t]}</td></tr>`).join('')}</table>${sf.length?`<p class="nota">Examen por suficiencia durante este semestre: ${sf.map(x=>x.c+' '+x.n).join('; ')}.</p>`:''}${opt.length?`<p class="nota">Opcionales este semestre: ${opt.map(x=>x.c).join(', ')}.</p>`:''}</div>`).join('');
  $('#rep').innerHTML=`<h1>Ruta de transición de Ingeniería en Mantenimiento Industrial a Ingeniería Electromecánica</h1>
 <p class="sub">Informe de avance y ruta de matrícula</p>
 <p class="fch">${new Date().toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})} · Herramienta no oficial: confirme con la Escuela y con Registro antes de matricular</p>
