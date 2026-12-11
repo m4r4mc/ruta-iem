@@ -1,8 +1,6 @@
 # Ruta de transición de Ingeniería en Mantenimiento Industrial a Ingeniería Electromecánica
 
-Herramienta web para estudiantes activos de Ingeniería en Mantenimiento Industrial (ITCR/TEC) que quieren trasladarse a Ingeniería Electromecánica a partir del I-2027.
-
-> **Aviso:** no es una herramienta oficial. Se basa en documentos públicos y en supuestos propios. Confirme siempre con la Escuela y con el Departamento de Admisión y Registro antes de matricular.
+> **Aviso:** no es una herramienta oficial. Se basa en documentos públicos y en supuestos propios. 
 
 ## Qué hace
 
@@ -19,11 +17,7 @@ Herramienta web para estudiantes activos de Ingeniería en Mantenimiento Industr
 ## Cómo usarla
 
 Abra [`index.html`](index.html) en el navegador (funciona con doble clic, sin servidor), o use la versión publicada: <https://m4r4mc.github.io/ruta-iem/>. 
-
 Sus marcas se guardan solo en su navegador (`localStorage`). La página no envía datos a ningún servidor.
-
-
-
 
 
 ## Limitaciones conocidas
