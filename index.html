@@ -296,15 +296,15 @@ function plan(){const[dM,dE]=init(),out=[],A=act(),Sc={};
    K=K.filter(x=>{const ok=x.q.every(y=>dE.has(y)||dM.has(y)||T.has(y));if(!ok)ch=1;return ok})}
     const SFc=K.filter(x=>!x.mi&&!/^(SE|FH)/.test(x.c)),SFo=periodos[s].verano?[]:[...new Set(sf[s]||[])].map(c=>SFc.find(x=>x.c==c)).filter(Boolean);
   K=K.filter(x=>!SFo.includes(x));
-  const cap=capOf(s),pr=x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==etapa?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
+  const cap=capOf(s),maxC=periodos[s].verano?2:Infinity,pr==x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==etapa?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
    clo=(x,S=new Set)=>{if(!S.has(x)){S.add(x);x.q.forEach(y=>{const z=find(y);if(z)clo(z,S)})}return S},o=ov[s]||{rm:[],add:[]};
   let pick=new Set(K);
-  if(cap<Infinity){pick=new Set;let used=0;
-   [...K].sort((a,b)=>pr(b)-pr(a)).forEach(x=>{if(pick.has(x))return;const g=[...clo(x)].filter(z=>!pick.has(z)),k=g.reduce((a,z)=>a+z.k,0);if(used+k<=cap){g.forEach(z=>pick.add(z));used+=k}})}
+  if(cap<Infinity||maxC<Infinity){pick=new Set;let used=0;
+   [...K].sort((a,b)=>pr(b)-pr(a)).forEach(x=>{if(pick.has(x))return;const g=[...clo(x)].filter(z=>!pick.has(z)),k=g.reduce((a,z)=>a+z.k,0);if(used+k<=cap&&pick.size+g.length<=maxC){g.forEach(z=>pick.add(z));used+=k}})}
   o.rm.forEach(c=>{const x=K.find(z=>z.c==c);if(x)pick.delete(x)});
   o.add.forEach(c=>{const x=K.find(z=>z.c==c);if(x)clo(x).forEach(z=>pick.add(z))});
   for(let ch=1;ch;){ch=0;[...pick].forEach(x=>{if(x.q.some(y=>{const z=find(y);return z&&!pick.has(z)})){pick.delete(x);ch=1}})}
-  const opt=K.filter(x=>!pick.has(x)).map(x=>({...x,why:o.rm.includes(x.c)?'Lo quitó':cap<Infinity?'No cabe en el máximo':'Falta un correquisito'}));
+  const opt=K.filter(x=>!pick.has(x)).map(x=>({...x,why:o.rm.includes(x.c)?'Lo quitó':cap<Infinity||maxC<Infinity?'No cabe en el máximo':'Falta un correquisito'}));
   K=K.filter(x=>pick.has(x));
     if(!K.length&&!opt.length&&!SFo.length&&!periodos[s].verano)continue;const rs={s,K,opt,cap,sf:SFo,sfc:SFc.filter(x=>!SFo.includes(x)),bch:antes?'ya':'no'};out.push(rs);
   K.forEach(x=>{if(x.mi)dM.add(x.c);else{dE.add(x.c);if(x.t=='C')dM.add(x.c)}});SFo.forEach(x=>{dE.add(x.c);if(x.t=='C')dM.add(x.c)});recog(dE,dM);if(!antes&&TR.every(e=>dE.has(e.c)))rs.bch='fin'}
