@@ -296,7 +296,7 @@ function plan(){const[dM,dE]=init(),out=[],A=act(),Sc={};
    K=K.filter(x=>{const ok=x.q.every(y=>dE.has(y)||dM.has(y)||T.has(y));if(!ok)ch=1;return ok})}
     const SFc=K.filter(x=>!x.mi&&!/^(SE|FH)/.test(x.c)),SFo=periodos[s].verano?[]:[...new Set(sf[s]||[])].map(c=>SFc.find(x=>x.c==c)).filter(Boolean);
   K=K.filter(x=>!SFo.includes(x));
-  const cap=capOf(s),maxC=periodos[s].verano?2:Infinity,pr==x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==etapa?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
+  const cap=capOf(s),maxC=periodos[s].verano?2:Infinity,pr=x=>hg(x.tg||BR[x.c]||x.c)*10+(x.mi?5+((L[x.c]??9)==etapa?50:0):0),find=y=>K.find(z=>z.c==y||z.tg==y),
    clo=(x,S=new Set)=>{if(!S.has(x)){S.add(x);x.q.forEach(y=>{const z=find(y);if(z)clo(z,S)})}return S},o=ov[s]||{rm:[],add:[]};
   let pick=new Set(K);
   if(cap<Infinity||maxC<Infinity){pick=new Set;let used=0;
